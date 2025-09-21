@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+              content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <title>Document</title>
+        <style>
+            .outer {
+                width: 500px;
+                height: 500px;
+                background-color: darkred;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .inner {
+                width: 250px;
+                height: 250px;
+                background-color: darkblue;
+            }
+        </style>
+    </head>
+    <body>
+
+        <div id="outer" class="outer">
+            <div id="inner" class="inner"></div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const outer = document.getElementById("outer");
+                const inner = document.getElementById("inner");
+
+                // outer.addEventListener("click", function(event) {
+                //     console.log(event.target);
+                //     console.log('this ==>', this);
+                //     console.log('event.currentTarget ==>', event.currentTarget);
+                // });
+
+                inner.addEventListener("click", function(event) {
+                    event.stopPropagation();
+                    console.log(event.target);
+                    console.log('this ==>', this);
+                    console.log('event.currentTarget ==>', event.currentTarget);
+                });
+
+                inner.addEventListener("click", function(event) {
+                    console.log('Привет!');
+                })
+
+            })
+        </script>
+    </body>
+</html>
