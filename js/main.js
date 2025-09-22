@@ -10,6 +10,8 @@ let toDoList = [
 ];
 let filter = 'All'
 
+let counter = 0
+
 class ToDo {
     constructor(text, id, checked) {
         this.text = text;
@@ -82,6 +84,9 @@ function createListItem(item) {
 function renderFilters() {
     SortButton.innerHTML = '';
 
+    const ItemsLeft = document.createElement("span");
+    ItemsLeft.textContent = `${counter} items left`;
+
     [
         { data: 'all', text: 'All' },
         { data: 'active', text: 'Active' },
@@ -96,6 +101,7 @@ function renderFilters() {
             filterBtn.classList.add('active');
         }
 
+        SortButton.prepend(ItemsLeft);
         SortButton.append(filterBtn);
     });
 
@@ -150,6 +156,11 @@ function renderList() {
 
         List.append(listItem);
     }
+
+    let CountList = toDoList.filter(function (element) {
+        return element.checked === false;
+    })
+    counter = CountList.length
 }
 
 function addNewToDo() {
@@ -211,6 +222,7 @@ List.addEventListener('click', (event) => {
         });
 
         renderList();
+        renderFilters()
     }
 
     if (event.target.className === 'edit-btn') {
@@ -231,10 +243,10 @@ List.addEventListener('click', (event) => {
         })
 
         editInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
+            if (event.key === 'Enter' && editInput.value.trim() !== "") {
                 editItem.text = editInput.value.trim();
                 renderList();
-            } else if (event.key === 'Escape') {
+            } else if (event.key === 'Escape' || (event.key === 'Enter' && editInput.value.trim() === "")) {
                 renderList();
             }
         })
@@ -294,4 +306,5 @@ AllCheckedButton.addEventListener('click', (event) => {
     }
 
     renderList();
+    renderFilters()
 })
