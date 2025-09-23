@@ -30,7 +30,6 @@ body {
 }
 
 .input-block input {
-    /*margin-left: 10px;*/
     font-size: 20px;
     height: 45px;
     width: 100%;
@@ -60,6 +59,10 @@ body {
     padding: 0;
 }
 
+li:last-child {
+    margin-bottom: 0;
+}
+
 .list-item {
     background-color: rgba(100, 149, 237, 0.5);
     display: flex;
@@ -68,6 +71,7 @@ body {
     border-radius: 10px;
     margin-bottom: 10px;
     justify-content: space-between;
+    font-size: 20px;
 }
 
 .text {
@@ -120,29 +124,41 @@ body {
     border-radius: 8px;
     width: 80%;
     height: 33px;
-    font-family: 'Times', serif;
-    font-size: 16px;
+    font-size: 20px;
     padding: 0 10px;
     margin-left: 28px;
 }
 
-.sorting-block button {
-    margin-left: 2px;
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+}
+
+.footer button.active {
+    background-color: cornflowerblue;
+}
+
+.counter {
+    font-size: 20px;
+}
+
+.filters {
+    display: flex;
+    width: 220px;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.filters button {
     border-radius: 8px;
     border: none;
     background-color: rgba(100, 149, 237, 0.5);
     padding: 6px;
-    font-size: 16px;
+    font-size: 20px;
     cursor: pointer;
     user-select: none;
-}
-
-.sorting-block button:active {
-    background-color: #4d7ac3;
-}
-
-.sorting-block button.active {
-    background-color: cornflowerblue;
 }
 
 .all-checked {
@@ -159,8 +175,16 @@ body {
     cursor: pointer;
 }
 
-span {
-    margin-right: 30px;
-    font-family: 'Times', serif;
-    font-size: 18px;
+.clear-completed {
+    padding: 4px;
+    border-color: floralwhite;
+    border-style: solid;
+    border-radius: 8px;
+    background-color: floralwhite;
+    font-size: 20px;
+}
+
+.clear-completed:hover {
+    border-color: cornflowerblue;
+    cursor: pointer;
 }

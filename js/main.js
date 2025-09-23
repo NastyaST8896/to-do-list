@@ -1,7 +1,7 @@
 const AddButton = document.querySelector('#add-btn');
 const List = document.querySelector('#list');
 const Input = document.querySelector('#input');
-const SortButton = document.querySelector('#sorting-block');
+const Footer = document.querySelector('#footer');
 const AllCheckedButton = document.querySelector('#all-checked');
 
 let toDoList = [
@@ -21,15 +21,13 @@ class ToDo {
 }
 
 function getNewId() {
-    // if (toDoList.length === 0) {
-    //     return 1;
-    // }
-    //
-    // const ids = toDoList.map((item) => item.id);
-    //
-    // return Math.max(...ids) + 1;
+    if (toDoList.length === 0) {
+        return 1;
+    }
 
-    return Date.now();
+    const ids = toDoList.map((item) => item.id);
+
+    return Math.max(...ids) + 1;
 }
 
 function clearInput() {
@@ -82,10 +80,18 @@ function createListItem(item) {
 }
 
 function renderFilters() {
-    SortButton.innerHTML = '';
+    Footer.innerHTML = '';
 
     const ItemsLeft = document.createElement("span");
+    ItemsLeft.classList.add('counter');
     ItemsLeft.textContent = `${counter} items left`;
+
+    const FiltersDiv = document.createElement('div');
+    FiltersDiv.classList.add('filters');
+
+    const ItemsCompleted = document.createElement("button");
+    ItemsCompleted.classList.add('clear-completed');
+    ItemsCompleted.textContent = 'Clear completed';
 
     [
         { data: 'all', text: 'All' },
@@ -101,37 +107,14 @@ function renderFilters() {
             filterBtn.classList.add('active');
         }
 
-        SortButton.prepend(ItemsLeft);
-        SortButton.append(filterBtn);
+        FiltersDiv.append(filterBtn);
     });
 
-    // const allBtn = document.createElement('button');
-    // allBtn.setAttribute('data-filter', 'all');
-    // allBtn.textContent = 'All';
-    // if (filter === 'All') {
-    //     allBtn.classList.add('active');
-    //
-    // }
-    //
-    // const activeBtn = document.createElement('button');
-    // activeBtn.setAttribute('data-filter', 'active');
-    // activeBtn.textContent = 'Active';
-    // if (filter === 'Active') {
-    //     activeBtn.classList.add('active');
-    // }
-    //
-    // const completedBtn = document.createElement('button');
-    // completedBtn.setAttribute('data-filter', 'completed');
-    // completedBtn.textContent = 'Completed';
-    // if (filter === 'Completed') {
-    //     completedBtn.classList.add('active');
-    // }
-    //
-    // SortButton.append(allBtn);
-    // SortButton.append(activeBtn);
-    // SortButton.append(completedBtn);
+    Footer.append(ItemsLeft);
+    Footer.append(FiltersDiv);
+    Footer.append(ItemsCompleted);
 
-    return SortButton;
+    return Footer;
 }
 
 function renderList() {
@@ -165,8 +148,9 @@ function renderList() {
 
 function addNewToDo() {
     toDoList.push(new ToDo(Input.value.trim(), getNewId(), false));
-        renderList();
-        renderFilters();
+
+    renderList();
+    renderFilters();
 }
 
 focusInput();
@@ -209,6 +193,7 @@ List.addEventListener('click', (event) => {
         });
 
         renderList();
+        renderFilters();
     }
 
     if (event.target.className === 'checkbox' || event.target.className === 'task-name') {
@@ -253,21 +238,29 @@ List.addEventListener('click', (event) => {
     }
 })
 
-SortButton.addEventListener('click', (event) => {
+Footer.addEventListener('click', (event) => {
     const filterType = event.target.dataset.filter;
 
-    switch (filterType) {
-        case 'all':
-            filter = 'All';
-            break;
-        case 'active':
-            filter = 'Active';
-            break;
-        case 'completed':
-            filter = 'Completed';
-            break;
-        default:
-            return;
+    if (filterType) {
+        switch (filterType) {
+            case 'all':
+                filter = 'All';
+                break;
+            case 'active':
+                filter = 'Active';
+                break;
+            case 'completed':
+                filter = 'Completed';
+                break;
+            default:
+                return;
+        }
+    }
+
+    if (event.target.className === 'clear-completed') {
+        toDoList = toDoList.filter(function (element) {
+            return element.checked === false;
+        });
     }
 
     renderList();
@@ -276,26 +269,6 @@ SortButton.addEventListener('click', (event) => {
 
 AllCheckedButton.addEventListener('click', (event) => {
     event.preventDefault();
-    //
-    // const checkedToDoList = toDoList.filter(function (element) {
-    //     return element.checked === true;
-    // })
-    //
-    // if (checkedToDoList.length === toDoList.length) {
-    //     for (let i = 0; i < toDoList.length; i++) {
-    //         toDoList[i].checked = false;
-    //     }
-    //
-    //     renderList();
-    // } else {
-    //     for (let i = 0; i < toDoList.length; i++) {
-    //         if(toDoList[i].checked === false) {
-    //             toDoList[i].checked = true;
-    //         }
-    //     }
-    //
-    //     renderList();
-    // }
 
     const isAllChecked = !toDoList.some(function (element) {
         return !element.checked;
