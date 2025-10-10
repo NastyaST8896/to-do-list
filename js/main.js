@@ -4,31 +4,19 @@ const Input = document.querySelector('#input');
 const Footer = document.querySelector('#footer');
 const AllCheckedButton = document.querySelector('#all-checked');
 
-let toDoList = [
-    { text: '1', id: 111, checked: false },
-    { text: '2', id: 24, checked: true },
-];
-let filter = 'All'
+let toDoList = [];
 
-let counter = 0
+let list = fetch('http://localhost:3000/api/todos')
+    .then(res => res.json())
+    .then(data => {
+        toDoList = data.data;
+        renderList();
+        renderFilters();
+    });
 
-class ToDo {
-    constructor(text, id, checked) {
-        this.text = text;
-        this.id = id;
-        this.checked = checked;
-    }
-}
+let filter = 'All';
 
-function getNewId() {
-    if (toDoList.length === 0) {
-        return 1;
-    }
-
-    const ids = toDoList.map((item) => item.id);
-
-    return Math.max(...ids) + 1;
-}
+let counter = 0;
 
 function clearInput() {
     Input.value = '';
@@ -82,14 +70,14 @@ function createListItem(item) {
 function renderFilters() {
     Footer.innerHTML = '';
 
-    const ItemsLeft = document.createElement("span");
+    const ItemsLeft = document.createElement('span');
     ItemsLeft.classList.add('counter');
     ItemsLeft.textContent = `${counter} items left`;
 
     const FiltersDiv = document.createElement('div');
     FiltersDiv.classList.add('filters');
 
-    const ItemsCompleted = document.createElement("button");
+    const ItemsCompleted = document.createElement('button');
     ItemsCompleted.classList.add('clear-completed');
     ItemsCompleted.textContent = 'Clear completed';
 
@@ -125,13 +113,13 @@ function renderList() {
     if (filter === 'Completed') {
         listToRender = toDoList.filter(function (element) {
             return element.checked === true;
-        })
+        });
     }
 
     if (filter === 'Active') {
         listToRender = toDoList.filter(function (element) {
             return element.checked === false;
-        })
+        });
     }
 
     for (let i = 0; i < listToRender.length; i++) {
@@ -142,22 +130,28 @@ function renderList() {
 
     let CountList = toDoList.filter(function (element) {
         return element.checked === false;
-    })
-    counter = CountList.length
+    });
+    counter = CountList.length;
+
+    /* localStorage.setItem('toDoList', JSON.stringify(toDoList));*/
 }
 
 function addNewToDo() {
-    toDoList.push(new ToDo(Input.value.trim(), getNewId(), false));
-
-    renderList();
-    renderFilters();
+    let text = Input.value.trim();
+    fetch('http://localhost:3000/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text })
+    })
+        .then(res => res.json())
+        .then(data => {
+            toDoList = data.data;
+            renderList();
+            renderFilters();
+        });
 }
 
 focusInput();
-
-renderList();
-renderFilters()
-
 
 AddButton.addEventListener('click', () => {
     if (Input.value.trim() !== '') {
@@ -187,34 +181,38 @@ List.addEventListener('click', (event) => {
     const id = +li.dataset.id;
 
     if (event.target.className === 'remove-btn') {
-
-        toDoList = toDoList.filter(function (element) {
-            return element.id !== id;
-        });
-
-        renderList();
-        renderFilters();
+        fetch(`http://localhost:3000/api/todos/${id}`, {
+            method: 'DELETE',
+        })
+            .then(res => res.json())
+            .then(data => {
+                toDoList = data.data;
+                renderList();
+                renderFilters();
+            });
     }
 
     if (event.target.className === 'checkbox' || event.target.className === 'task-name') {
+        fetch(`http://localhost:3000/api/todos/${id}`, {
+            method: 'PUT',
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.data) {
+                    toDoList = data.data;
+                }
 
-        toDoList = toDoList.map(function (element) {
-            if (element.id === id) {
-                return { ...element, checked: !element.checked };
-            }
+                renderList();
+            });
 
-            return element;
-        });
-
-        renderList();
-        renderFilters()
+        renderFilters();
     }
 
     if (event.target.className === 'edit-btn') {
         li.innerHTML = '';
         const editInput = document.createElement('input');
         const editItem = toDoList.find(function (element) {
-            return element.id === id
+            return element.id === id;
         });
         editInput.type = 'text';
         editInput.value = editItem.text;
@@ -225,18 +223,30 @@ List.addEventListener('click', (event) => {
 
         editInput.addEventListener('blur', () => {
             renderList();
-        })
+        });
 
         editInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && editInput.value.trim() !== "") {
-                editItem.text = editInput.value.trim();
-                renderList();
-            } else if (event.key === 'Escape' || (event.key === 'Enter' && editInput.value.trim() === "")) {
+            if (event.key === 'Enter' && editInput.value.trim() !== '') {
+                let text = editInput.value.trim();
+                fetch(`http://localhost:3000/api/todos/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text }),
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.data) {
+                            toDoList = data.data;
+                        }
+
+                        renderList();
+                    });
+            } else if (event.key === 'Escape' || (event.key === 'Enter' && editInput.value.trim() === '')) {
                 renderList();
             }
-        })
+        });
     }
-})
+});
 
 Footer.addEventListener('click', (event) => {
     const filterType = event.target.dataset.filter;
@@ -265,7 +275,7 @@ Footer.addEventListener('click', (event) => {
 
     renderList();
     renderFilters();
-})
+});
 
 AllCheckedButton.addEventListener('click', (event) => {
     event.preventDefault();
@@ -279,5 +289,5 @@ AllCheckedButton.addEventListener('click', (event) => {
     }
 
     renderList();
-    renderFilters()
-})
+    renderFilters();
+});
